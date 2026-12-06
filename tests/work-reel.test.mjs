@@ -8,6 +8,12 @@ const css = readFileSync(new URL('../assets/css/styles.css', import.meta.url), '
 const js = readFileSync(new URL('../assets/js/main.js', import.meta.url), 'utf8');
 
 const videos = [
+  ['kZGX6I0_P_8', 'Bloom End of Year Celebration 2025', 'Event highlight'],
+  ['Kkm-8Qo09ts', 'KIDDO Alyangula', 'Case study'],
+  ['AwfAFRQaQAs', 'Bloom Wellard', 'Centre promo'],
+  ['bkwQomsvtP8', 'Bloom Dawesville Open Day', 'Event highlight'],
+  ['i_gZW318OqE', 'AWB Client Sundowner', 'Event highlight'],
+  ['l_YEYA2XmVw', 'Crumuffin', 'Website video'],
   ['QF_BXrpLnRo', 'AWB Product Expo', 'Event highlight'],
   ['JmKjJGUviDU', 'KIDDO Conference 2026', 'Conference'],
   ['hdB-ziZscIU', 'Premier People Training Award', 'Training award'],
@@ -15,6 +21,11 @@ const videos = [
   ['WsoJNZzvSqo', 'Bloom Beechboro', 'Centre promo'],
   ['kdBJt2nTGe8', 'NJ Construction Hector Office', 'Project film'],
   ['4-d--kxHDNg', 'PlayPro × Hartley Park', 'Brand film'],
+];
+const shorts = [
+  ['I9wXO8VznQk', 'Mayne September Highlights'],
+  ['jrMh7YKOkGE', 'AWB Subbie Sundowner'],
+  ['lo0dyYgDdS0', 'WCA Ryan'],
 ];
 
 function sliceBetween(source, startMarker, endMarker) {
@@ -24,7 +35,8 @@ function sliceBetween(source, startMarker, endMarker) {
   return source.slice(start, end);
 }
 
-const reel = sliceBetween(html, 'id="work-reel"', '<div class="work-grid">');
+const reel = sliceBetween(html, 'id="work-reel"', 'id="work-shorts"');
+const shortBlock = sliceBetween(html, 'id="work-shorts"', '<div class="work-grid">');
 const gridStart = html.indexOf('      <div class="work-grid">');
 const gridEnd = html.indexOf('      </div>\n    </div>\n  </section>', gridStart);
 const grid = html.slice(gridStart, gridEnd + '      </div>'.length);
@@ -39,10 +51,25 @@ test('approved landscape videos lead Recent projects, in order', () => {
     assert.ok(window.includes(category), category);
     cursor = at;
   }
-  assert.equal(reel.includes('I9wXO8VznQk'), false);
+  for (const [id] of shorts) assert.equal(reel.includes(id), false, id);
   assert.equal(html.includes('kWy4ITVA1yk'), false);
   assert.equal(html.includes('Bd3XuVUc1xc'), false);
   assert.equal(html.includes('XSqZo0-31tA'), false);
+});
+
+test('shorts sit between the landscape reel and the project cards', () => {
+  let cursor = -1;
+  for (const [id, title] of shorts) {
+    const at = shortBlock.indexOf(id);
+    assert.ok(at > cursor, id);
+    assert.ok(shortBlock.includes(title), title);
+    cursor = at;
+  }
+  assert.match(css, /aspect-ratio:\s*9\s*\/\s*16/);
+  assert.match(js, /stopWorkVideos/);
+  assert.equal(shortBlock.includes('Toyota'), false);
+  assert.equal(shortBlock.includes('The Grid'), false);
+  assert.equal(/wedding/i.test(shortBlock), false);
 });
 
 test('the reel does not embed videos up front', () => {

@@ -1,4 +1,4 @@
-// Grader Media: mobile nav toggle, footer year, hero video reduced-motion handling, quote form submit, recent-project video reel. No dependencies.
+// Grader Media: mobile nav toggle, footer year, hero video reduced-motion handling, quote form submit, recent-project video reel and shorts. No dependencies.
 (function () {
   var toggle = document.querySelector('.nav-toggle');
   var nav = document.getElementById('site-nav');
@@ -61,8 +61,37 @@
     });
   }
 
-  // Recent-project reel: one privacy-enhanced YouTube embed, created only after Play.
-  // Changing slides removes that iframe so playback stops and two videos cannot run together.
+  // One privacy-enhanced YouTube embed in the work section at a time.
+  function stopWorkVideos() {
+    var work = document.getElementById('work');
+    if (!work) return;
+    var iframe;
+    while ((iframe = work.querySelector('iframe'))) {
+      var parent = iframe.parentNode;
+      parent.removeChild(iframe);
+      if (parent._playLink && !parent._playLink.parentNode) parent.appendChild(parent._playLink);
+    }
+  }
+  function makeEmbed(id, title) {
+    var iframe = document.createElement('iframe');
+    iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&modestbranding=1&playsinline=1&autoplay=1';
+    iframe.title = title;
+    iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
+    iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
+    iframe.allowFullscreen = true;
+    return iframe;
+  }
+  function bindPosterFallback(img) {
+    var fail = function () {
+      var host = img.closest ? img.closest('.work-reel-slide, .work-short') : null;
+      if (host) host.classList.add('is-plain');
+    };
+    img.addEventListener('error', fail);
+    if (img.complete && img.naturalWidth === 0) fail();
+  }
+
+  // Recent-project reel: the iframe is created only after Play.
+  // Changing slides removes it, and a Short cannot play at the same time.
   var reel = document.getElementById('work-reel');
   if (reel) {
     var slides = Array.prototype.slice.call(reel.querySelectorAll('.work-reel-slide'));
@@ -85,11 +114,7 @@
     function reducedMotion() { return !!(reduceQuery && reduceQuery.matches); }
 
     function stopPlayback() {
-      var iframe = reel.querySelector('iframe');
-      if (!iframe || !iframe.parentNode) return;
-      var slide = iframe.parentNode;
-      iframe.parentNode.removeChild(iframe);
-      if (slide._playLink && !slide._playLink.parentNode) slide.appendChild(slide._playLink);
+      stopWorkVideos();
     }
 
     function applyMeta(i, announce) {
@@ -199,14 +224,9 @@
       var id = slide.getAttribute('data-yt');
       var title = slide.getAttribute('data-title') || 'Project video';
       if (!link || !id) return;
-      var iframe = document.createElement('iframe');
+      var iframe = makeEmbed(id, title);
       iframe.className = 'work-reel-iframe';
       // autoplay here is the Play control the user just activated, not carousel autoplay.
-      iframe.src = 'https://www.youtube-nocookie.com/embed/' + encodeURIComponent(id) + '?rel=0&modestbranding=1&playsinline=1&autoplay=1';
-      iframe.title = title;
-      iframe.allow = 'accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share';
-      iframe.setAttribute('referrerpolicy', 'strict-origin-when-cross-origin');
-      iframe.allowFullscreen = true;
       if (link.parentNode) link.parentNode.removeChild(link);
       slide.appendChild(iframe);
       iframe.focus();
@@ -279,4 +299,31 @@
     applyMeta(0, false);
     applySlides(0);
   }
+
+  var shorts = document.getElementById('work-shorts');
+  if (shorts) {
+    var items = shorts.querySelectorAll('.work-short');
+    for (var s = 0; s < items.length; s++) {
+      (function (item) {
+        var media = item.querySelector('.work-short-media');
+        var link = item.querySelector('.work-short-play');
+        if (!media || !link) return;
+        media._playLink = link;
+        link.addEventListener('click', function (e) {
+          if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          if (media.querySelector('iframe')) return;
+          stopWorkVideos();
+          var iframe = makeEmbed(item.getAttribute('data-yt'), item.getAttribute('data-title') || 'Short');
+          iframe.className = 'work-short-iframe';
+          if (link.parentNode) link.parentNode.removeChild(link);
+          media.appendChild(iframe);
+          iframe.focus();
+        });
+      })(items[s]);
+    }
+  }
+
+  var posters = document.querySelectorAll('#work .work-reel-play img, #work .work-short-play img');
+  for (var p = 0; p < posters.length; p++) bindPosterFallback(posters[p]);
 })();
