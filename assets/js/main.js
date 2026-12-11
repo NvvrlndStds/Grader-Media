@@ -81,13 +81,24 @@
     iframe.allowFullscreen = true;
     return iframe;
   }
+  // YouTube maxresdefault, then hqdefault, then the plain frame if neither thumbnail loads.
   function bindPosterFallback(img) {
-    var fail = function () {
-      var host = img.closest ? img.closest('.work-reel-slide, .work-short') : null;
-      if (host) host.classList.add('is-plain');
+    var settle = function () {
+      var next = img.getAttribute('data-fallback');
+      var tooSmall = !img.naturalWidth || img.naturalWidth < 320;
+      if (tooSmall && next) {
+        img.removeAttribute('data-fallback');
+        img.src = next;
+        return;
+      }
+      if (tooSmall) {
+        var host = img.closest ? img.closest('.work-reel-slide, .work-short') : null;
+        if (host) host.classList.add('is-plain');
+      }
     };
-    img.addEventListener('error', fail);
-    if (img.complete && img.naturalWidth === 0) fail();
+    img.addEventListener('error', settle);
+    img.addEventListener('load', settle);
+    if (img.complete) settle();
   }
 
   // Recent-project reel: the iframe is created only after Play.

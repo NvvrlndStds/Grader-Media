@@ -80,6 +80,9 @@ test('the reel does not embed videos up front', () => {
   assert.match(js, /prefers-reduced-motion/);
   assert.match(css, /aspect-ratio:\s*16\s*\/\s*9/);
   assert.equal(/\.work-reel[^{]*\{[^}]*max-height/s.test(css), false);
+  assert.equal((html.match(/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/maxresdefault\.jpg/g) || []).length, 16);
+  assert.equal((html.match(/i\.ytimg\.com\/vi\/[A-Za-z0-9_-]{11}\/hqdefault\.jpg/g) || []).length, 16);
+  assert.equal(html.includes('assets/img/work/reel/'), false);
 });
 
 test('existing recent-project cards stay byte-for-byte', () => {

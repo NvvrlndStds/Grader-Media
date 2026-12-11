@@ -298,7 +298,8 @@ p { margin: 0; }
 .work-short.is-plain .work-short-media {
   background: radial-gradient(ellipse at 78% 28%, #1B3170 0%, #18233B 46%, #0B1220 78%);
 }
-.work-reel-slide.is-plain picture, .work-short.is-plain picture { display: none; }
+.work-reel-slide.is-plain picture, .work-reel-slide.is-plain .work-yt-thumb,
+.work-short.is-plain picture, .work-short.is-plain .work-yt-thumb { display: none; }
 @media (max-width: 720px) {
   .work-shorts-row {
     overflow-x: auto; scroll-snap-type: x mandatory;
